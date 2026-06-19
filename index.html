@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>USA Roofing Finder — Repair, Replacement & Coatings by City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#14171d;--bg-2:#1a1e26;--surface:#222732;--surface-2:#2a3140;
+    --line:#333b49;--text:#eef1f5;--muted:#8f99ab;
+    --amber:#ffb13d;--amber-deep:#f5972a;--teal:#3ecf9a;--sky:#5cc8ff;--red:#ff6b6b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+
+  /* HERO */
+  .hero{position:relative;padding:50px 22px 30px;overflow:hidden;
+    background:radial-gradient(1100px 380px at 82% -120px,rgba(255,177,61,.15),transparent 60%),linear-gradient(180deg,var(--bg-2),var(--bg));
+    border-bottom:1px solid var(--line)}
+  .roofline{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:64px;opacity:.5;color:var(--surface-2)}
+  .hero-inner{max-width:1140px;margin:0 auto;position:relative;z-index:2}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
+  h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(28px,5.5vw,48px);line-height:1.05;letter-spacing:-.02em;max-width:20ch}
+  h1 span{color:var(--amber)}
+  .sub{color:var(--muted);font-size:clamp(15px,2.2vw,18px);margin-top:12px;max-width:56ch}
+  .stats{display:flex;gap:26px;margin-top:24px;flex-wrap:wrap}
+  .stat .n{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:24px}
+  .stat .l{color:var(--muted);font-size:12px;letter-spacing:.04em}
+
+  /* CONTROLS */
+  .controls{position:sticky;top:0;z-index:20;background:rgba(20,23,29,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:13px 22px}
+  .controls-inner{max-width:1140px;margin:0 auto;display:flex;gap:11px;flex-wrap:wrap;align-items:center}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-left:2px}
+  select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-family:inherit;font-size:14px;cursor:pointer;outline:none;min-width:150px}
+  select:focus{border-color:var(--amber)}
+  .search{flex:1 1 220px;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 13px;align-self:flex-end;height:42px}
+  .search:focus-within{border-color:var(--amber)}
+  .search svg{flex:none;color:var(--muted)}
+  .search input{border:none;background:none;color:var(--text);font-size:14.5px;width:100%;outline:none;font-family:inherit}
+  .search input::placeholder{color:var(--muted)}
+
+  main{max-width:1140px;margin:0 auto;padding:24px 22px 70px}
+
+  /* WEATHER */
+  .weather{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin-bottom:22px;flex-wrap:wrap}
+  .w-icon{font-size:46px;line-height:1}
+  .w-main{display:flex;flex-direction:column}
+  .w-temp{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:34px;line-height:1}
+  .w-place{color:var(--muted);font-size:13.5px;margin-top:3px}
+  .w-cond{font-size:15px;font-weight:600;color:var(--sky)}
+  .w-extra{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+  .w-extra div{display:flex;flex-direction:column}
+  .w-extra .k{font-size:11px;color:var(--muted);letter-spacing:.04em}
+  .w-extra .v{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:16px}
+  .w-loading{color:var(--muted);font-size:14px}
+
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .section-head h2{font-family:"Space Grotesk",sans-serif;font-size:21px;font-weight:600;letter-spacing:-.01em}
+  .section-head .count{color:var(--muted);font-size:13px}
+  .section-head .count b{color:var(--text)}
+
+  /* GRID */
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 18px;display:flex;flex-direction:column;transition:border-color .18s,transform .18s}
+  .card:hover{border-color:var(--amber);transform:translateY(-2px)}
+  .card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .name{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:17.5px;line-height:1.2;letter-spacing:-.01em}
+  .rating{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+  .rating .val{display:inline-flex;align-items:center;gap:4px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:14.5px;color:#10131a;background:var(--amber);padding:3px 9px;border-radius:999px}
+  .rating .val svg{width:13px;height:13px}
+  .rating .cnt{color:var(--muted);font-size:11px;margin-top:5px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 2px}
+  .tag{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  .meta{margin-top:13px;display:flex;flex-direction:column;gap:9px}
+  .row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#d4dae3}
+  .row svg{flex:none;color:var(--muted);margin-top:2px}
+  .h24{color:var(--teal);font-weight:600}
+  .actions{display:flex;gap:9px;margin-top:18px}
+  .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:10px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid var(--line);transition:background .15s,border-color .15s}
+  .btn svg{width:15px;height:15px}
+  .btn-call{background:var(--amber);color:#10131a;border-color:var(--amber)}
+  .btn-call:hover{background:var(--amber-deep)}
+  .btn-call.nop{background:var(--surface-2);color:var(--muted);border-color:var(--line);cursor:default}
+  .btn-ghost{background:transparent;color:var(--text)}
+  .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+  .empty{text-align:center;color:var(--muted);padding:50px 20px;border:1px dashed var(--line);border-radius:var(--radius)}
+  .empty b{color:var(--text);display:block;margin-bottom:6px;font-size:16px}
+
+  footer{max-width:1140px;margin:0 auto;padding:24px 22px 50px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+  footer b{color:#c4ccd6}
+  @media(max-width:520px){.actions{flex-wrap:wrap}.btn{flex:1 1 100%}.w-extra{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">United States · City-wise directory</span>
+    <h1>Find a trusted <span>roofer</span> in any city — with today's weather built in.</h1>
+    <p class="sub">Pick a state and city to see established roofing contractors for repair, replacement and coatings — each with ratings, hours, tap-to-call and directions. Live local weather helps you judge whether it's a good day for roof work.</p>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sStates">0</div><div class="l">States</div></div>
+      <div class="stat"><div class="n" id="sCities">0</div><div class="l">Cities</div></div>
+      <div class="stat"><div class="n" id="sCos">0</div><div class="l">Companies</div></div>
+    </div>
+  </div>
+  <svg class="roofline" viewBox="0 0 1440 70" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+    <path d="M0 70 L160 20 L320 70 L480 14 L640 70 L800 24 L960 70 L1120 18 L1280 70 L1440 28 L1440 70 Z"/>
+  </svg>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="field"><label for="stateSel">State</label><select id="stateSel"></select></div>
+    <div class="field"><label for="citySel">City</label><select id="citySel"></select></div>
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Filter by name or service…" />
+    </label>
+  </div>
+</div>
+
+<main>
+  <div id="weather" class="weather"><span class="w-loading">Loading local weather…</span></div>
+  <div class="section-head">
+    <h2 id="cityTitle">—</h2>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none"><b>No companies match that filter</b>Try clearing the search box.</div>
+</main>
+
+<footer>
+  <p><b>About this data:</b> Company names, addresses, phone numbers, ratings and hours come from public Google Places listings (current as of June 2026). Email isn't published in Google's directory, so each card's "Web" button opens a search for the company's official site &amp; contact form. Weather is live from the free Open-Meteo API. Service tags are indicative — always confirm scope, licensing and a written quote before hiring. More states &amp; cities can be added easily.</p>
+</footer>
+
+<script>
+const DATA = {
+ "Arizona":{cities:[{name:"Phoenix",lat:33.4484,lng:-112.0740,companies:[
+   {n:"Phoenix Roofing & Repair",a:"301 E Bethany Home Rd A-121, Phoenix, AZ 85012",r:4.9,rc:1028,p:"+16024970154",lat:33.5231793,lng:-112.068709,t:["Repair","Replacement","Insurance claims"],h24:true},
+   {n:"Stonecreek Roofing",a:"10221 N 32nd St Ste a, Phoenix, AZ 85028",r:4.9,rc:639,p:"+16023243400",lat:33.5802292,lng:-112.0125656,t:["Repair","Replacement","Insurance claims"],h24:true},
+   {n:"Arizona Roofers",a:"4836 E McDowell Rd C100, Phoenix, AZ 85008",r:4.9,rc:738,p:"+14806138932",lat:33.4662454,lng:-111.9765344,t:["Replacement","Tile","Financing"],h24:true}]}]},
+ "California":{cities:[{name:"Los Angeles",lat:34.0522,lng:-118.2437,companies:[
+   {n:"Benefit Roofing",a:"360 E 2nd St 8th Fl, Los Angeles, CA 90012",r:5.0,rc:119,p:"+18006702551",lat:34.0478914,lng:-118.2401423,t:["Repair","Replacement","Flat roof"],hrs:"Mon–Fri 7am–7pm · Sun 9am–7pm"},
+   {n:"All In Roofing",a:"800 S Eastman Ave, Los Angeles, CA 90023",r:5.0,rc:250,p:"+13232872407",lat:34.0253408,lng:-118.1860644,t:["Repair","Replacement","Leak repair"],h24:true},
+   {n:"Best Roofing LA",a:"21135 Victory Blvd, Canoga Park, CA 91303",r:5.0,rc:57,p:"+18664307318",lat:34.1888156,lng:-118.5936209,t:["Replacement","Re-roofing"],hrs:"Daily 6am–11pm"}]}]},
+ "Colorado":{cities:[{name:"Denver",lat:39.7392,lng:-104.9903,companies:[
+   {n:"Elite Roofing & Solar",a:"5475 Peoria St #4-106, Denver, CO 80239",r:4.9,rc:640,p:"+13032960361",lat:39.7950268,lng:-104.8486736,t:["Repair","Replacement","Solar"],h24:true},
+   {n:"Lifetime Roof & Solar",a:"9525 E 40th Ave Ste 160C, Denver, CO 80238",r:5.0,rc:474,p:"+13033356097",lat:39.774807,lng:-104.877744,t:["Replacement","Solar","Insurance claims"],hrs:"Mon–Fri 8am–5pm"},
+   {n:"Peak To Peak Roofing & Exteriors",a:"4155 E Jewell Ave #1100, Denver, CO 80222",r:4.9,rc:418,p:"+17207404325",lat:39.683461,lng:-104.938412,t:["Repair","Replacement","Exteriors"],hrs:"Mon–Fri 8am–5pm"}]}]},
+ "Florida":{cities:[
+   {name:"Fort Myers",lat:26.6406,lng:-81.8723,companies:[
+     {n:"Durabilis Roofing",a:"12801 Commerce Lakes Dr #29, Fort Myers, FL 33913",r:5.0,rc:138,p:"+12393479207",lat:26.5617417,lng:-81.7438437,t:["Repair","Replacement","Maintenance"],hrs:"Daily 7am–8pm"},
+     {n:"Sunset Roofing & Construction",a:"12995 S Cleveland Ave Ste 32, Fort Myers, FL 33907",r:5.0,rc:118,p:"+12399202414",lat:26.5525412,lng:-81.8705818,t:["Repair","Replacement","New construction"],hrs:"Daily 7am–6pm"},
+     {n:"Resolute Roofing",a:"1684 Target Ct, Fort Myers, FL 33905",r:4.9,rc:496,p:"+12394882113",lat:26.6492559,lng:-81.8205103,t:["Repair","Metal & tile","Insurance"],h24:true},
+     {n:"Apex Roofing & Restoration",a:"3850 Colonial Blvd #201, Fort Myers, FL 33966",r:4.9,rc:294,p:"+12399996924",lat:26.5990947,lng:-81.83232,t:["Replacement","Restoration","Insurance"],hrs:"Mon–Fri 8am–5pm · Sat 9am–2pm"},
+     {n:"Blue Dog Roofing",a:"2562 Dora St, Fort Myers, FL 33901",r:4.9,rc:109,p:"+12398881008",lat:26.630646,lng:-81.8607222,t:["Replacement","Tile & metal"],hrs:"Mon–Fri 8am–5pm · Sat 9am–3pm"}]},
+   {name:"Miami",lat:25.7617,lng:-80.1918,companies:[
+     {n:"T&S Roofing Systems",a:"2519 NW 38th St, Miami, FL 33142",r:4.8,rc:1198,p:"+13056767043",lat:25.811203,lng:-80.2389434,t:["Replacement","Tile","Permitting"],hrs:"Mon–Fri 8am–6pm · Sat 10am–3pm"},
+     {n:"A&E Brothers Roofing",a:"4391 SW 74th Ave, Miami, FL 33155",r:4.9,rc:560,p:"+13058157208",lat:25.7293847,lng:-80.3143904,t:["Replacement","Repair","Materials"],hrs:"Mon–Fri 7am–4pm"},
+     {n:"Miami Roof-Tech",a:"2977 McFarlane Rd PH1, Miami, FL 33133",r:4.9,rc:143,p:"+13057227606",lat:25.727731,lng:-80.24122,t:["Replacement","Tile","Repair"],hrs:"Daily 7am–5:30pm"}]}]},
+ "Georgia":{cities:[{name:"Atlanta",lat:33.7490,lng:-84.3880,companies:[
+   {n:"Castle Roofing Atlanta",a:"1201 Peachtree St NE Fl 3, Atlanta, GA 30361",r:4.9,rc:640,p:"+14706016422",lat:33.787648,lng:-84.383102,t:["Repair","Replacement","Exteriors"],h24:true},
+   {n:"Mr. Roofer of Atlanta",a:"3500 Lenox Rd NE, Atlanta, GA 30326",r:4.9,rc:211,p:"+17706373874",lat:33.8521259,lng:-84.3663346,t:["Repair","Replacement","Storm damage"],hrs:"Mon–Fri 8am–5pm"},
+   {n:"Dr Roof Atlanta",a:"88 Mansell Ct, Roswell, GA 30076",r:4.8,rc:1869,p:"+17704508843",lat:34.039441,lng:-84.332098,t:["Repair","Replacement","Gutters"],h24:true}]}]},
+ "Illinois":{cities:[{name:"Chicago",lat:41.8781,lng:-87.6298,companies:[
+   {n:"Anchor Point Roofing",a:"3104 N Sheffield Ave, Chicago, IL 60657",r:5.0,rc:239,p:"+13127248200",lat:41.9383688,lng:-87.6542788,t:["Repair","Flat roof","Inspection"],h24:true},
+   {n:"Chicago Roofing Company",a:"4222 N Keystone Ave, Chicago, IL 60641",r:5.0,rc:110,p:"+17737323694",lat:41.9579984,lng:-87.729749,t:["Repair","Siding","Storm"],hrs:"Mon–Sat 7am–5pm"},
+   {n:"Roofing By Hernandez",a:"3033 N Clark St, Chicago, IL 60657",r:4.7,rc:191,p:"+13124390556",lat:41.9372941,lng:-87.6483622,t:["Repair","Replacement","Flat roof"],hrs:"Mon–Thu 8am–5pm"}]}]},
+ "Indiana":{cities:[{name:"Indianapolis",lat:39.7684,lng:-86.1581,companies:[
+   {n:"Indy Roof & Restoration",a:"5240 Elmwood Ave Ste 200, Indianapolis, IN 46203",r:4.9,rc:2237,p:"+13178867436",lat:39.706069,lng:-86.0782282,t:["Repair","Replacement","Restoration"],h24:true},
+   {n:"Bone Dry Roofing",a:"7735 Winton Dr, Indianapolis, IN 46268",r:4.8,rc:2442,p:"+14632203810",lat:39.8935512,lng:-86.2463078,t:["Repair","Replacement","Gutters"],h24:true},
+   {n:"Indianapolis Roofing LLC",a:"450 E 96th St, Indianapolis, IN 46240",r:4.9,rc:141,p:"+13178001308",lat:39.9283012,lng:-86.1503582,t:["Repair","Replacement","Painting"],hrs:"Mon–Sat 8am–9pm · Sun 1–5pm"}]}]},
+ "Louisiana":{cities:[{name:"New Orleans",lat:29.9511,lng:-90.0715,companies:[
+   {n:"Anything and Everything Roofing",a:"11151 Lake Forest Blvd, New Orleans, LA 70128",r:4.9,rc:172,p:"+15048104691",lat:30.0362578,lng:-89.959627,t:["Repair","Replacement","Gutters"],hrs:"Daily 6am–9pm"},
+   {n:"Shifflett Roofing",a:"201 St Charles Ave, New Orleans, LA 70170",r:4.9,rc:250,p:"+15043295665",lat:29.952035,lng:-90.0703321,t:["Repair","Replacement","Fortified roof"],hrs:"Mon–Sat 8:30am–7pm"},
+   {n:"Roof Squad",a:"2815 Division St #202, Metairie, LA 70002",r:4.9,rc:208,p:"+15042945800",lat:30.0001682,lng:-90.1642322,t:["Repair","Replacement","Chimney"],h24:true}]}]},
+ "Massachusetts":{cities:[{name:"Boston",lat:42.3601,lng:-71.0589,companies:[
+   {n:"CAN Roof Construction",a:"75 Arlington St #500, Boston, MA 02116",r:5.0,rc:125,p:"+18574157727",lat:42.3499862,lng:-71.0696698,t:["Repair","Replacement","Rubber roof"],hrs:"Mon–Fri 8am–10pm · Sat 9am–10pm"},
+   {n:"Roof Hub",a:"240 E 8th St #1, Boston, MA 02127",r:4.8,rc:106,p:"+18572377648",lat:42.3324745,lng:-71.0503438,t:["Repair","Replacement","Rubber roof"],hrs:"Daily 6am–10pm"},
+   {n:"FRS Roofing",a:"40 Canal St #3, Medford, MA 02155",r:4.9,rc:686,p:"+17813226252",lat:42.4194673,lng:-71.1300734,t:["Repair","Replacement","Gutters"],hrs:"Mon–Fri 7:30am–8pm"}]}]},
+ "Michigan":{cities:[{name:"Detroit",lat:42.3314,lng:-83.0458,companies:[
+   {n:"Chuck's Roofing Company",a:"14584 Southfield Rd, Allen Park, MI 48101",r:4.9,rc:226,p:"+13133868962",lat:42.25691,lng:-83.197626,t:["Repair","Replacement","Storm"],hrs:"Daily 7am–10pm"},
+   {n:"Oak Roofing",a:"22425 Schoenherr Rd, Warren, MI 48089",r:5.0,rc:153,p:"+12485477663",lat:42.461022,lng:-82.986569,t:["Replacement","Gutter guards","Repair"],hrs:"Mon–Fri 8am–5pm"},
+   {n:"Four Seasons Kanga Roof",a:"29153 Groesbeck Hwy, Roseville, MI 48066",r:4.8,rc:1070,p:"+15862767614",lat:42.5100792,lng:-82.9576278,t:["Repair","Replacement","Inspection"],h24:true}]}]},
+ "Minnesota":{cities:[{name:"Minneapolis",lat:44.9778,lng:-93.2650,companies:[
+   {n:"Sela Roofing & Remodeling",a:"4521 MN-7 Ste A, Minneapolis, MN 55416",r:4.9,rc:685,p:"+16124828213",lat:44.9461041,lng:-93.3365818,t:["Repair","Replacement","Gutters"],h24:true},
+   {n:"Bolechowski Construction",a:"3031 Croft Dr, Minneapolis, MN 55418",r:4.8,rc:69,p:"+16129651509",lat:45.0239761,lng:-93.2105407,t:["Repair","Replacement","Flat roof"],hrs:"Mon–Fri 7am–7pm · Sat 7am–5pm"},
+   {n:"Liberte Construction",a:"1406 W Lake St Ste 202, Minneapolis, MN 55408",r:4.7,rc:222,p:"+16127126420",lat:44.9485656,lng:-93.297533,t:["Replacement","Siding","Insurance"],hrs:"Daily 8am–8pm"}]}]},
+ "Nevada":{cities:[{name:"Las Vegas",lat:36.1699,lng:-115.1398,companies:[
+   {n:"Disalvo Roofing",a:"6175 Spring Mountain Rd Ste 101, Las Vegas, NV 89146",r:5.0,rc:128,p:"+17252053113",lat:36.1249982,lng:-115.2264304,t:["Repair","Tile","Commercial"],hrs:"Mon–Fri 7:30am–4:30pm"},
+   {n:"The Roofing Company",a:"3432 N Bruce St #3, North Las Vegas, NV 89030",r:4.9,rc:151,p:"+17026237079",lat:36.2143158,lng:-115.1358581,t:["Replacement","Tile repair"],hrs:"Mon–Thu 6:30am–5pm"},
+   {n:"Integrity Roofing",a:"4020 N Cunning Fellow Ct, Las Vegas, NV 89129",r:5.0,rc:81,p:"+17022058080",lat:36.2339333,lng:-115.2524456,t:["Tile","Replacement","Repair"],hrs:"Mon–Thu 9am–5pm · Fri–Sat 10am–4pm"}]}]},
+ "North Carolina":{cities:[{name:"Charlotte",lat:35.2271,lng:-80.8431,companies:[
+   {n:"Charlotte Roofing Specialists",a:"3605-B Latrobe Dr, Charlotte, NC 28211",r:4.9,rc:235,p:"+17046106616",lat:35.1972814,lng:-80.7986158,t:["Repair","Replacement","Insurance"],hrs:"Mon–Fri 8am–5pm"},
+   {n:"Southern Star Roofing",a:"6132 Brookshire Blvd Ste I, Charlotte, NC 28216",r:4.9,rc:353,p:"+17049377663",lat:35.287166,lng:-80.9059966,t:["Repair","Replacement","Materials"],hrs:"Mon–Fri 8am–5pm"},
+   {n:"Roof Medic",a:"7207 Matthews-Mint Hill Rd, Charlotte, NC 28227",r:4.9,rc:547,p:"+17042287788",lat:35.174918,lng:-80.6555167,t:["Repair","Replacement","Gutters"],hrs:"Mon–Fri 8am–5pm"}]}]},
+ "Oklahoma":{cities:[{name:"Oklahoma City",lat:35.4676,lng:-97.5164,companies:[
+   {n:"Elliott Roofing",a:"3900 N Harvard Ave, Oklahoma City, OK 73122",r:4.9,rc:645,p:"+14057894646",lat:35.5103673,lng:-97.6022813,t:["Repair","Replacement","Materials"],hrs:"Mon–Fri 8am–5pm"},
+   {n:"Yates Roofing and Construction",a:"3422 NW 135th St, Oklahoma City, OK 73120",r:4.9,rc:389,p:"+14056070966",lat:35.6070786,lng:-97.5808781,t:["Repair","Replacement","Fortified roof"],h24:true},
+   {n:"Statewide Roofing",a:"5001 E I-240 Service Rd, Oklahoma City, OK 73135",r:4.9,rc:276,p:"+14057900109",lat:35.3926166,lng:-97.4320227,t:["Replacement","Repair","Storm"],h24:true}]}]},
+ "Oregon":{cities:[{name:"Portland",lat:45.5152,lng:-122.6784,companies:[
+   {n:"Flow Roofing",a:"555 SE MLK Jr Blvd, Portland, OR 97214",r:4.9,rc:427,p:"+15039362476",lat:45.5269346,lng:-122.6619798,t:["Repair","Replacement","Gutters"],hrs:"Mon–Fri 8am–4pm"},
+   {n:"IBEX Roof",a:"3701 SE Milwaukie Ave Ste d, Portland, OR 97202",r:4.9,rc:439,p:"+15037446468",lat:45.496221,lng:-122.6537398,t:["Repair","Replacement","Warranty"],h24:true},
+   {n:"KVN Portland Roofing",a:"5832 SE 85th Ave, Portland, OR 97266",r:5.0,rc:176,p:"+15034387767",lat:45.480169,lng:-122.5757145,t:["Replacement","Repair"],h24:true}]}]},
+ "Pennsylvania":{cities:[{name:"Philadelphia",lat:39.9526,lng:-75.1652,companies:[
+   {n:"Pace Roofing",a:"4712 Edmund St, Philadelphia, PA 19124",r:4.9,rc:265,p:"+12675484147",lat:40.0110964,lng:-75.0765521,t:["Repair","Replacement","Financing"],h24:true},
+   {n:"Discounted Roofing",a:"2737 E Indiana Ave, Philadelphia, PA 19134",r:5.0,rc:409,p:"+12154312343",lat:39.9810547,lng:-75.1060949,t:["Repair","Replacement","Inspection"],h24:true},
+   {n:"Big Joe's Roofing",a:"7352 Melrose St, Philadelphia, PA 19136",r:4.9,rc:474,p:"+12673107303",lat:40.0262441,lng:-75.0297936,t:["Repair","Rubber roof","Skylights"],h24:true}]}]},
+ "Tennessee":{cities:[{name:"Nashville",lat:36.1627,lng:-86.7816,companies:[
+   {n:"MidSouth Construction",a:"652 Old Ezell Rd, Nashville, TN 37217",r:4.9,rc:1065,p:"+16157128893",lat:36.0979664,lng:-86.6768799,t:["Repair","Replacement","Gutters"],hrs:"Mon–Sat 6am–7pm"},
+   {n:"Bill Ragan Roofing",a:"2969 Armory Dr Ste 300, Nashville, TN 37204",r:4.9,rc:229,p:"+16152420333",lat:36.1038464,lng:-86.7535056,t:["Repair","Replacement","Inspection"],hrs:"Mon–Fri 7:30am–4:30pm"},
+   {n:"Storm Guard Roofing",a:"256 Seaboard Ln Ste F-103, Franklin, TN 37067",r:5.0,rc:824,p:"+16156195197",lat:35.9524703,lng:-86.8259171,t:["Replacement","Storm damage","Siding"],h24:true}]}]},
+ "Texas":{cities:[{name:"Houston",lat:29.7604,lng:-95.3698,companies:[
+   {n:"Amstill Roofing",a:"14125 Memorial Dr, Houston, TX 77079",r:4.9,rc:1754,p:"+12816128747",lat:29.769775,lng:-95.5923483,t:["Repair","Replacement","Financing"],h24:true},
+   {n:"314 Roofing Solutions",a:"6824 N Sam Houston Pkwy W, Houston, TX 77064",r:5.0,rc:1166,p:"+18327804587",lat:29.9372765,lng:-95.5265933,t:["Repair","Replacement","Gutters"],h24:true},
+   {n:"Precision Roof Crafters",a:"3919 Jeanetta St, Houston, TX 77063",r:4.9,rc:425,p:"+17137998555",lat:29.7222363,lng:-95.5248892,t:["Repair","Leak repair","Maintenance"],h24:true}]}]},
+ "Utah":{cities:[{name:"Salt Lake City",lat:40.7608,lng:-111.8910,companies:[
+   {n:"Shingle Pro Roofing",a:"323 Gregson Ave S, Salt Lake City, UT 84115",r:5.0,rc:575,p:"+18015679093",lat:40.7036466,lng:-111.9005955,t:["Repair","Replacement","Skylights"],hrs:"Daily 6am–10pm"},
+   {n:"Vertex Roofing",a:"3809 S 300 W, Salt Lake City, UT 84115",r:4.9,rc:409,p:"+18016183154",lat:40.6882785,lng:-111.8990347,t:["Replacement","Metal roof","Materials"],hrs:"Mon–Fri 8am–5pm"},
+   {n:"The Roof Doctor",a:"2854 S Redwood Rd C4, West Valley City, UT 84119",r:4.9,rc:333,p:null,lat:40.7084447,lng:-111.9392096,t:["Repair","Replacement","TPO"],hrs:"Mon–Fri 8am–5pm"}]}]},
+ "Washington":{cities:[{name:"Seattle",lat:47.6062,lng:-122.3321,companies:[
+   {n:"A Better Roofing Company",a:"4126 Airport Wy S, Seattle, WA 98108",r:4.9,rc:124,p:"+12069351575",lat:47.5667278,lng:-122.3223804,t:["Replacement","Skylights"],hrs:"Mon–Fri 7am–3:30pm"},
+   {n:"Forever Roofing - Seattle",a:"5023 S 144th St, Tukwila, WA 98168",r:4.9,rc:494,p:"+12062613683",lat:47.4738933,lng:-122.2708868,t:["Replacement","Gutters"],hrs:"Mon–Sat 8am–6pm"},
+   {n:"Rainier Roofing Company",a:"2104 S Plum St, Seattle, WA 98144",r:4.8,rc:186,p:"+12063478191",lat:47.5856551,lng:-122.3052215,t:["Repair","Replacement","Underlayment"],hrs:"Mon–Fri 7am–7pm"}]}]}
+};
+
+/* ---- WMO weather codes ---- */
+function codeInfo(c){
+  const m={0:["☀️","Clear sky"],1:["🌤️","Mainly clear"],2:["⛅","Partly cloudy"],3:["☁️","Overcast"],
+    45:["🌫️","Fog"],48:["🌫️","Rime fog"],51:["🌦️","Light drizzle"],53:["🌦️","Drizzle"],55:["🌦️","Heavy drizzle"],
+    56:["🌧️","Freezing drizzle"],57:["🌧️","Freezing drizzle"],61:["🌧️","Light rain"],63:["🌧️","Rain"],65:["🌧️","Heavy rain"],
+    66:["🌧️","Freezing rain"],67:["🌧️","Freezing rain"],71:["🌨️","Light snow"],73:["🌨️","Snow"],75:["🌨️","Heavy snow"],
+    77:["🌨️","Snow grains"],80:["🌦️","Rain showers"],81:["🌦️","Rain showers"],82:["⛈️","Violent showers"],
+    85:["🌨️","Snow showers"],86:["🌨️","Snow showers"],95:["⛈️","Thunderstorm"],96:["⛈️","Storm w/ hail"],99:["⛈️","Storm w/ hail"]};
+  return m[c]||["🌡️","—"];
+}
+
+const stateSel=document.getElementById("stateSel");
+const citySel=document.getElementById("citySel");
+const searchEl=document.getElementById("search");
+const grid=document.getElementById("grid");
+const empty=document.getElementById("empty");
+const countEl=document.getElementById("count");
+const titleEl=document.getElementById("cityTitle");
+const weatherEl=document.getElementById("weather");
+
+/* stats */
+(function(){
+  const states=Object.keys(DATA);
+  let cities=0,cos=0;
+  states.forEach(s=>DATA[s].cities.forEach(c=>{cities++;cos+=c.companies.length}));
+  document.getElementById("sStates").textContent=states.length;
+  document.getElementById("sCities").textContent=cities;
+  document.getElementById("sCos").textContent=cos;
+})();
+
+/* populate state dropdown */
+Object.keys(DATA).sort().forEach(s=>{
+  const o=document.createElement("option");o.value=s;o.textContent=s;stateSel.appendChild(o);
+});
+
+function fillCities(){
+  citySel.innerHTML="";
+  DATA[stateSel.value].cities.forEach(c=>{
+    const o=document.createElement("option");o.value=c.name;o.textContent=c.name;citySel.appendChild(o);
+  });
+}
+function currentCity(){
+  return DATA[stateSel.value].cities.find(c=>c.name===citySel.value)||DATA[stateSel.value].cities[0];
+}
+
+const fmtPhone=p=>{if(!p)return null;const d=p.replace("+1","");return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:p};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const star='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 8.9l6.9-.6z"/></svg>';
+
+function card(c){
+  const maps=`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+  const web=`https://www.google.com/search?q=${encodeURIComponent(c.n+" roofing contact website")}`;
+  const phone=fmtPhone(c.p);
+  const callBtn=phone
+    ? `<a class="btn btn-call" href="tel:${c.p}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8.1 9.8a16 16 0 006 6l1.3-1.2a2 2 0 012.1-.5c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>${phone}</a>`
+    : `<span class="btn btn-call nop">No phone listed</span>`;
+  const hours=c.h24
+    ? `<span class="h24">Open 24/7</span>`
+    : `<span>${esc(c.hrs||"Hours vary")}</span>`;
+  return `<article class="card">
+    <div class="card-top">
+      <div class="name">${esc(c.n)}</div>
+      <div class="rating"><span class="val">${star}${c.r.toFixed(1)}</span><span class="cnt">${c.rc} reviews</span></div>
+    </div>
+    <div class="tags">${c.t.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="meta">
+      <div class="row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.2-7-11a7 7 0 1114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${esc(c.a)}</span></div>
+      <div class="row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hours}</div>
+    </div>
+    <div class="actions">
+      ${callBtn}
+      <a class="btn btn-ghost" href="${maps}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Map</a>
+      <a class="btn btn-ghost" href="${web}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>Web</a>
+    </div>
+  </article>`;
+}
+
+function renderCompanies(){
+  const city=currentCity();
+  const q=searchEl.value.trim().toLowerCase();
+  let list=city.companies.filter(c=>!q||(c.n+" "+c.t.join(" ")).toLowerCase().includes(q));
+  list.sort((a,b)=>(b.r-a.r)||(b.rc-a.rc));
+  grid.innerHTML=list.map(card).join("");
+  empty.style.display=list.length?"none":"block";
+  titleEl.textContent=`${city.name}, ${stateSel.value}`;
+  countEl.innerHTML=`<b>${list.length}</b> ${list.length===1?'company':'companies'}`;
+}
+
+let weatherReq=0;
+async function renderWeather(){
+  const city=currentCity();
+  const myReq=++weatherReq;
+  weatherEl.innerHTML=`<span class="w-loading">Loading ${esc(city.name)} weather…</span>`;
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+    const res=await fetch(url);
+    const data=await res.json();
+    if(myReq!==weatherReq)return; // stale
+    const cur=data.current;
+    const [icon,label]=codeInfo(cur.weather_code);
+    weatherEl.innerHTML=`
+      <div class="w-icon">${icon}</div>
+      <div class="w-main">
+        <div class="w-temp">${Math.round(cur.temperature_2m)}°F</div>
+        <div class="w-cond">${label}</div>
+        <div class="w-place">${esc(city.name)}, ${stateSel.value} · feels ${Math.round(cur.apparent_temperature)}°</div>
+      </div>
+      <div class="w-extra">
+        <div><span class="k">Humidity</span><span class="v">${cur.relative_humidity_2m}%</span></div>
+        <div><span class="k">Wind</span><span class="v">${Math.round(cur.wind_speed_10m)} mph</span></div>
+      </div>`;
+  }catch(e){
+    if(myReq!==weatherReq)return;
+    weatherEl.innerHTML=`<span class="w-loading">Live weather can't load inside this preview's sandbox. It works when the page is opened directly or deployed (e.g. Vercel). </span><button id="wRetry" class="btn btn-ghost" style="flex:0 0 auto;padding:8px 14px">Retry</button>`;
+    const rb=document.getElementById("wRetry");
+    if(rb)rb.addEventListener("click",renderWeather);
+  }
+}
+
+function refresh(){renderCompanies();renderWeather();}
+
+stateSel.addEventListener("change",()=>{fillCities();refresh()});
+citySel.addEventListener("change",refresh);
+searchEl.addEventListener("input",renderCompanies);
+
+/* init → default to Florida / Fort Myers */
+stateSel.value="Florida";
+fillCities();
+citySel.value="Fort Myers";
+refresh();
+</script>
+</body>
+</html>
